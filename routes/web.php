@@ -1,0 +1,27 @@
+<?php
+
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\MiscController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [UserController::class, 'users'])->name('default.view');
+
+Route::group([
+    'prefix' => 'users',
+    'controller' => UserController::class
+    ], function(){
+    Route::get('/', [UserController::class, 'users'])->name('user.savedList');
+    Route::post('/', [UserController::class, 'userAdd'])->name('user.save');
+});
+
+Route::group([
+    'prefix' => 'blogs',
+    'controller' => BlogController::class
+    ], function(){
+    Route::get('/', 'blogList')->name('blog.list');
+    Route::get('/create', 'createBlogView')->name('blog.write');
+    Route::post('/create', 'createBlog')->name('blog.publish');
+});
+
+Route::fallback([MiscController::class, 'fallbackHandle'])->name('fallback.page');
