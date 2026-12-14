@@ -10,13 +10,16 @@
         <div class="navbar-nav ms-auto" id="navbarNav">
             <ul class="navbar-nav">
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="{{ route('user.savedList') }}">Users</a>
+                    <a class="nav-link" href="{{ route('user.savedList') }}">Users</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="{{ route('blog.list') }}">Blogs</a>
+                    <a class="nav-link" href="{{ route('blog.list') }}">Blogs</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="{{ route('blog.write') }}">New Blog</a>
+                    <a class="nav-link" href="{{ route('blog.write') }}">New Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('trash.view') }}">Trash</a>
                 </li>
             </ul>
         </div>
