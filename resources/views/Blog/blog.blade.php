@@ -11,14 +11,20 @@
                     <span class="badge rounded-pill bg-primary fs-7 px-2 py-1">
                         {{ $blog->category->display_name }}
                     </span> | 
-                    <span class="badge rounded-pill bg-info fs-7 px-2 py-1">
-                        Tag1
-                    </span></h6>
+                        @forelse($blogTags[$blog->id] ?? [] as $tag)
+                            <span class="badge rounded-pill bg-info fs-7 px-2 py-1">
+                                {{ $tag->display_name }}
+                            </span>
+                        @empty
+                            <span class="badge rounded-pill bg-secondary fs-7 px-2 py-1">
+                                No Tag
+                            </span>
+                        @endforelse
                 <p class="card-text px-3 py-1">{{ $blog->blog_body }}</p>
             </div>
         </div>
     </div>
-    <h1>Comments({{ $blog->comments_count }})</h1>
+    <h1>Comments({{ $blog->comment_count }})</h1>
     <div class="row py-3 px-3">
         @forelse($blog->comment as $comment)
             <div class="row py-1 px-1">
@@ -32,7 +38,7 @@
             @empty
         @endforelse
     </div>
-    <form class="col col-lg-3" method="POST" action="{{ route('blog.comment', ['id' => $blog->id]) }}">
+    <form class="row py-3 px-3" method="POST" action="{{ route('blog.comment', ['id' => $blog->id]) }}">
         <div class="input-group">
             <span class="input-group-text">Comment as...</span>
             <select class="form-select" name="user" aria-label="Default select example">
@@ -44,7 +50,7 @@
         </div>
         <div class="mb-3">
             <label for="commentBody" class="form-label"></label>
-            <textarea class="form-control" name="comment_body" id="comment_body" rows="3" placeholder="Write Comment here..."></textarea>
+            <textarea class="form-control" name="comment_body" id="comment_body" rows="3" placeholder="Write Comment here..." maxlength="1000"></textarea>
         </div>
         <div class="mb-3">
             <button type="submit" class="btn btn-dark">Post Comment</button>

@@ -6,7 +6,7 @@ use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [UserController::class, 'users'])->name('default.view');
+Route::get('/', [MiscController::class, 'default'])->name('default.view');
 
 Route::group([
     'prefix' => 'users',

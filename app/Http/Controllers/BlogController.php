@@ -6,19 +6,39 @@ use App\Models\Author;
 use App\Models\Blog;
 use App\Models\Category;
 use App\Models\Tag;
-use Carbon\Traits\Timestamp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class BlogController extends Controller
 {
-    public function blogList (){
+    public function blogList (Request $request){
         Log::info('===================== | blogList');
-        $blogs = Blog::with('author')->get();
-        $categories = Category::with('blog')->get();
-        $authors = Author::with('blog')->get();
-        return view('blog.bloglist', compact('blogs', 'categories', 'authors'));
+
+        $author = trim($request->input('blog_author', ''));
+        $category = trim($request->input('blog_category', ''));
+
+        $blogs = Blog::with(['author', 'category'])
+            ->when($request->filled('q'), function ($query) use ($request){
+                $query->where('blog_title', 'like', '%' . $request->q . '%');
+            })->when($author !== '' && $author !== 'All Author', function ($query) use ($author) {
+                $query->where('author_id', $author);
+            })
+            ->when($category !== '' && $category !== 'All Categories', function ($query) use ($category) {
+                $query->where('category_id', $category);
+            })->latest('id')->paginate(9)->withQueryString();
+        
+        $categories = Category::all();
+        $authors = Author::all();
+
+        $blogTags = DB::table('blog_tags')
+            ->join('tags', 'blog_tags.tag_id', '=', 'tags.id')
+            ->whereIn('blog_tags.blog_id', $blogs->pluck('id'))
+            ->select('blog_tags.blog_id', 'tags.id', 'tags.name', 'tags.display_name')
+            ->get()
+            ->groupBy('blog_id');
+
+        return view('blog.bloglist', compact('blogs', 'categories', 'authors', 'blogTags'));
     }
 
     public function createBlogView (){
@@ -35,18 +55,29 @@ class BlogController extends Controller
         $blog_category = $request->input('blog_category');
         $blog_title = $request->input('blog_title');
         $blog_desc = $request->input('blog_desc');
+        $tags = $request->input('blog_tag', []);
         $blog_body = $request->input('blog_body');
         $published = date('Y-m-d');
 
-        DB::table('blogs')->insert([
+        $blog_id = DB::table('blogs')->insertGetId([
             "blog_title" => $blog_title,
             "blog_desc" => $blog_desc,
             "author_id" => $blog_author,
             "blog_body" => $blog_body,
-            "published" => $published,
+            "created_at" => $published,
             "category_id" => $blog_category
         ]);
-        
+        if (!empty($tags)) {
+            $pivotData = [];
+            foreach ($tags as $tag_id) {
+                $pivotData[] = [
+                    'blog_id' => $blog_id,
+                    'tag_id'  => $tag_id,
+                ];
+            }
+            DB::table('blog_tags')->insert($pivotData);
+        }
+
         DB::table('authors')->where('id', $blog_author)->increment('blog_count');
 
         return redirect()->route('blog.list');
