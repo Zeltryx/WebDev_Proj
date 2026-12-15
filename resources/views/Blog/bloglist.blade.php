@@ -3,7 +3,7 @@
 @section('title', "Blogs")
 
 @section('content')
-    <div class="row py-3 px-3">
+<div class="row py-3 px-3">
         <div class="col col-lg-6">
             <h3>Blog Posts</h3>
         </div>
@@ -27,7 +27,7 @@
             <select class="form-select" name="blog_author" aria-label="Default select example">
                 <option selected>All Author</option>
                 @foreach($authors as $author)
-                    <option value=" {{ $author->id }}">{{ $author->name }}</option>
+                    <option value="{{ $author->id }}">{{ $author->name }}</option>
                 @endforeach
             </select>
         </div>
@@ -35,7 +35,7 @@
             <select class="form-select" name="blog_category" aria-label="Default select example">
                 <option selected>All Categories</option>
                 @foreach($categories as $category)
-                    <option value=" {{ $category->id }}">{{ $category->display_name }}</option>
+                    <option value="{{ $category->id }}">{{ $category->display_name }}</option>
                 @endforeach
             </select>
         </div>
@@ -52,7 +52,7 @@
                     <div class="card h-100">
                         <div class="card-body">
                             <span class="badge rounded-pill bg-primary fs-7 px-2 py-1">
-                                {{ $blog->category->display_name }}
+                                {{ $blog->category?->display_name ?? 'No Category' }}
                             </span>
                                 @forelse($blogTags[$blog->id] ?? [] as $tag)
                                     <span class="badge rounded-pill bg-info fs-7 px-2 py-1">
@@ -72,7 +72,7 @@
                         </div>
                         <div>
                             <div class="card-footer d-flex justify-content-between align-items-center">
-                                {{ $blog->author->name }} | {{ $blog->created_at?->format('M d') }}
+                                {{ $blog->author?->name ?? 'Unknown Author' }} | {{ $blog->created_at?->format('M d') }}
                                 <span>
                                     <strong>
                                         <a href="{{ route('blog.edit', ['id' => $blog->id]) }}" class="text-decoration-none link-primary">Edit</a>
@@ -93,7 +93,10 @@
                         </div>
                     </div>
                 </div>
-                @empty
+            @empty
+                <div class="col-12">
+                    <p class="text-secondary py-3">No blog posts found.</p>
+                </div>
             @endforelse
         </div>
     </div>
