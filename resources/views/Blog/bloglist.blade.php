@@ -4,30 +4,122 @@
 
 @section('content')
     <div class="row py-3 px-3">
-        <h3>Blog Posts</h3>
+        <div class="col col-lg-6">
+            <h3>Blog Posts</h3>
+        </div>
+        <div class="col col-lg-6">
+            <form method="GET" action="{{ route('blog.write') }}">
+                <div class="mb-3 text-end">
+                    <button type="submit" class="btn btn-dark">New Blog</button>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="row py-3 px-3">
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th scope="col">Title</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Author</th>
-                    <th scope="col">Created</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($blogs as $blog)
-                    <tr>
-                        <td>{{ $blog->blog_title }}</td>
-                        <td>{{ $blog->blog_desc }}</td>
-                        <td>{{ $blog->author->name }}</td>
-                        <td>{{ $blog->published }}</td>
-                    </tr>
+    <form class="row py-2 px-3">
+        @csrf
+        <div class="col col-lg-5">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control me-2" name="q" type="search" placeholder="Search Title" aria-label="Search"/>
+            </div>
+        </div>
+        <div class="col col-lg-3">
+            <select class="form-select" name="blog_author" aria-label="Default select example">
+                <option selected>All Author</option>
+                @foreach($authors as $author)
+                    <option value=" {{ $author->id }}">{{ $author->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col col-lg-3">
+            <select class="form-select" name="blog_category" aria-label="Default select example">
+                <option selected>All Categories</option>
+                @foreach($categories as $category)
+                    <option value=" {{ $category->id }}">{{ $category->display_name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col col-lg-1">
+            <div class="mb-3 text-left">
+                <button type="submit" class="btn btn-dark">Filter</button>
+            </div>
+        </div>
+    </form>
+    <div class="row px-3">
+        <div class="row row-cols-3 g-4">
+            @forelse($blogs as $blog)
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <span class="badge rounded-pill bg-primary fs-7 px-2 py-1">
+                                {{ $blog->category->display_name }}
+                            </span>
+                                @forelse($blogTags[$blog->id] ?? [] as $tag)
+                                    <span class="badge rounded-pill bg-info fs-7 px-2 py-1">
+                                        {{ $tag->display_name }}
+                                    </span>
+                                @empty
+                                    <span class="badge rounded-pill bg-secondary fs-7 px-2 py-1">
+                                        No Tag
+                                    </span>
+                                @endforelse
+                            <h4 class="card-title px-1 py-2">
+                                <a href="{{ route('blog.view', ['id' => $blog->id]) }}" class="text-decoration-none text-reset">
+                                    {{ $blog->blog_title }}
+                                </a>
+                            </h4>
+                            <p class="card-text px-3 py-1">{{ Str::limit($blog->blog_desc, 90) }}</p>
+                        </div>
+                        <div class="card-footer">
+                            {{ $blog->author->name }} | {{ $blog->published }}
+                        </div>
+                    </div>
+                </div>
                 @empty
-
-                @endforelse
-            </tbody>
-        </table>
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <span class="badge rounded-pill bg-info fs-6 px-2 py-1">
+                                Category
+                            </span>
+                            <h4 class="card-title px-1 py-2">
+                                <a href="{{ route('fallback.page') }}" class="text-decoration-none text-reset">
+                                    Blog Title
+                                </a>
+                            </h4>
+                            <p class="card-text px-3 py-1">Blog Description</p>
+                        </div>
+                        <div class="card-footer">
+                            Author | Publication Date
+                        </div>
+                    </div>
+                </div>
+            @endforelse
+        </div>
+    </div>
+    <div>
+        <nav aria-label="Page navigation example">
+            <div class="sticky-bottom py-3 px-3">
+            @if ($blogs->hasPages())
+                <ul class="pagination">
+                    <li class="page-item {{ $blogs->onFirstPage() ? 'disabled' : '' }}">
+                        <a class="page-link" href="{{ $blogs->previousPageUrl() }}" aria-label="Previous">
+                            <i class="bi bi-arrow-left-short"></i>
+                        </a>
+                    </li>
+                    @for ($i = 1; $i <= $blogs->lastPage(); $i++)
+                        <li class="page-item {{ $blogs->currentPage() == $i ? 'active' : '' }}">
+                            <a class="page-link" href="{{ $blogs->url($i) }}">{{ $i }}</a>
+                        </li>
+                    @endfor
+                    <li class="page-item {{ !$blogs->hasMorePages() ? 'disabled' : '' }}">
+                        <a class="page-link" href="{{ $blogs->nextPageUrl() }}" aria-label="Next">
+                            <i class="bi bi-arrow-right-short"></i>
+                        </a>
+                    </li>
+                </ul>
+            @endif
+            </div>
+        </nav>
     </div>
 @endsection
