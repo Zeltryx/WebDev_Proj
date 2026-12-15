@@ -3,16 +3,28 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Author extends Model
 {
-    protected $primaryKey = 'id';
+    use SoftDeletes;
 
-    public function blog (){
-        return $blog = $this->hasMany(Blog::class);
+    protected $table = 'authors';
+
+    protected $fillable = [
+        'name',
+        'email_address',
+        'blog_count',
+        'status_id',
+    ];
+
+    public function status()
+    {
+        return $this->belongsTo(Status::class, 'status_id');
     }
 
-    public function comment (){
-        return $comment = $this->hasMany(Comment::class);
+    public function blogs()
+    {
+        return $this->hasMany(Blog::class, 'author_id', 'id');
     }
 }
