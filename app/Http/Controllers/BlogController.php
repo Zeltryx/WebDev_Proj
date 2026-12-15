@@ -161,5 +161,17 @@ class BlogController extends Controller
 
         return redirect()->route('blog.list');
     }
+
+    public function softDeleteBlog($id){
+        Log::info('====================== | deleteBlog');
+        $blog = Blog::findOrFail($id);
+
+        DB::table('authors')->where('id', $blog->author_id)->decrement('blog_count');
+
+        $blog->delete();
+
+        return redirect()->route('blog.list');
+    }
+
 }
 

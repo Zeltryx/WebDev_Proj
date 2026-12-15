@@ -74,10 +74,21 @@
                             <div class="card-footer d-flex justify-content-between align-items-center">
                                 {{ $blog->author->name }} | {{ $blog->created_at?->format('M d') }}
                                 <span>
-                                    <strong><a href="{{ route('blog.edit', ['id' => $blog->id]) }}" class="text-decoration-none link-primary">Edit</a></strong>
+                                    <strong>
+                                        <a href="{{ route('blog.edit', ['id' => $blog->id]) }}" class="text-decoration-none link-primary">Edit</a>
+                                    </strong>
                                     |
-                                    <strong><a href="#" class="text-decoration-none link-danger"> Delete</a></strong>
-                                </span> 
+                                    <strong>
+                                        <a href="#" 
+                                        class="text-decoration-none link-danger" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#deleteBlogModal" 
+                                        data-url="{{ route('blog.softDelete', ['id' => $blog->id]) }}" 
+                                        data-title="{{ $blog->blog_title }}">
+                                            Delete
+                                        </a>
+                                    </strong>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -129,4 +140,33 @@
             </div>
         </nav>
     </div>
+    <div class="modal fade" id="deleteBlogModal" tabindex="-1" aria-labelledby="deleteBlogModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteBlogModalLabel">Move to Trash?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to move <strong id="modalBlogTitle"></strong> to the trash?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form id="deleteBlogForm" method="POST" action="">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger">Move to Trash</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const deleteModal = document.getElementById('deleteBlogModal');
+        deleteModal.addEventListener('show.bs.modal', function (event) {
+            const link = event.relatedTarget;
+            document.getElementById('deleteBlogForm').action = link.getAttribute('data-url');
+            document.getElementById('modalBlogTitle').textContent = link.getAttribute('data-title');
+        });
+    </script>
 @endsection
