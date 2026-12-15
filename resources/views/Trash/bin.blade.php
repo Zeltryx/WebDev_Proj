@@ -7,6 +7,12 @@
         <h3>Trash</h3>
     </div>
 
+    @if (session('success'))
+        <div class="alert bg-success-subtle text-success border-0 rounded-3 py-2 px-3 mb-4" role="alert">
+            {{ session('success') }}
+        </div>
+    @endif
+    
     {{--Users--}}
     <div class="row py-3 px-3">
         <h5 class="mb-3">Users</h5>
@@ -20,13 +26,16 @@
                     <div class="d-flex gap-3">
                         <form method="POST" action="{{ route('trash.users.restore', $user->id) }}">
                             @csrf
-                            <button type="submit" class="btn btn-link text-success text-decoration-none p-0">Restore</button>
+                            <button type="submit" class="btn btn-link text-success text-decoration-none p-0 align-baseline">Restore</button>
                         </form>
-                        <form method="POST" action="{{ route('trash.users.forceDelete', $user->id) }}" onsubmit="return confirm('Delete this user forever?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-link text-danger text-decoration-none p-0">Delete forever</button>
-                        </form>
+                        <button
+                            type="button"
+                            class="btn btn-link text-danger text-decoration-none p-0 align-baseline"
+                            data-bs-toggle="modal"
+                            data-bs-target="#forceDeleteUserModal-{{ $user->id }}"
+                        >
+                            Delete forever
+                        </button>
                     </div>
                 </li>
             @empty
@@ -41,7 +50,7 @@
         <ul class="list-group list-group-flush">
             <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
                 <div>
-                    <span class>Unang blog ko</span>
+                    <span>Unang blog ko</span>
                     <span class="text-secondary"> &middot; by Juan Dela Cruz &middot; deleted 1 hour ago</span>
                 </div>
                 <div class="d-flex gap-3">
@@ -51,7 +60,7 @@
             </li>
             <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
                 <div>
-                    <span class>Draft ng tutorial</span>
+                    <span>Draft ng tutorial</span>
                     <span class="text-secondary">&middot;</span>
                     <span class="text-secondary">by Maria Santos</span>
                     <span class="text-secondary">&middot;</span>
@@ -64,6 +73,16 @@
             </li>
         </ul>
     </div>
+
+    @foreach ($trashedUsers as $user)
+        <x-delete-modal
+            id="forceDeleteUserModal-{{ $user->id }}"
+            :action="route('trash.users.forceDelete', $user->id)"
+            button-text="Delete forever"
+        >
+            Permanently delete <strong>{{ $user->name }}</strong>? This action cannot be undone.
+        </x-delete-modal>
+    @endforeach
 @endsection
 
 {{--<div class="row py-3 px-3">
