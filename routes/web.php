@@ -35,7 +35,8 @@ Route::group([
     'controller' => TrashController::class
     ], function(){
     Route::get('/', 'trashBin')->name('trash.view');
-
+    Route::post('/users/{id}/restore', 'restoreUser')->name('trash.users.restore');
+    Route::delete('/users/{id}/force-delete', 'forceDeleteUser')->name('trash.users.forceDelete');
 });
 
 Route::fallback([MiscController::class, 'fallbackHandle'])->name('fallback.page');

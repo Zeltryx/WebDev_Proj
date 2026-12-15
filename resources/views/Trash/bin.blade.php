@@ -11,16 +11,27 @@
     <div class="row py-3 px-3">
         <h5 class="mb-3">Users</h5>
         <ul class="list-group list-group-flush">
-            <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
-                <div>
-                    <span class="fw-medium">Pedro Cruz</span>
-                    <span class="text-secondary"> &middot; deleted 5 minutes ago</span>
-                </div>
-                <div class="d-flex gap-3">
-                    <a href="#" class="text-success text-decoration-none">Restore</a>
-                    <a href="#" class="text-danger text-decoration-none">Delete forever</a>
-                </div>
-            </li>
+            @forelse ($trashedUsers as $user)
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                    <div>
+                        <span class="fw-medium">{{ $user->name }}</span>
+                        <span class="text-secondary"> &middot; deleted {{ $user->deleted_at->diffForHumans() }}</span>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <form method="POST" action="{{ route('trash.users.restore', $user->id) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-link text-success text-decoration-none p-0">Restore</button>
+                        </form>
+                        <form method="POST" action="{{ route('trash.users.forceDelete', $user->id) }}" onsubmit="return confirm('Delete this user forever?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-link text-danger text-decoration-none p-0">Delete forever</button>
+                        </form>
+                    </div>
+                </li>
+            @empty
+                <li class="list-group-item px-0 py-3 text-secondary">No deleted users.</li>
+            @endforelse
         </ul>
     </div>
 
