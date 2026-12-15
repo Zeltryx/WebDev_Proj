@@ -99,27 +99,14 @@
     </div>
 
     @foreach ($users as $user)
-        <div class="modal fade" id="deleteUserModal-{{ $user->id }}" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Confirm Delete</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        Move <strong>{{ $user->name }}</strong> to trash?
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <form method="POST" action="{{ route('users.destroy', $user->id) }}">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger">Move to trash</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <x-delete-modal
+            id="deleteUserModal-{{ $user->id }}"
+            title="Delete user?"
+            :action="route('users.destroy', $user->id)"
+            buttonText="Delete"
+        >
+            Si {{ $user->name }} ay ililipat sa Trash. Puwede pa itong i-restore.
+        </x-delete-modal>
     @endforeach
 </div>
 @endsection
