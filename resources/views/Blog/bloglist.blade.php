@@ -70,8 +70,15 @@
                             </h4>
                             <p class="card-text px-3 py-1">{{ Str::limit($blog->blog_desc, 90) }}</p>
                         </div>
-                        <div class="card-footer">
-                            {{ $blog->author->name }} | {{ $blog->published }}
+                        <div>
+                            <div class="card-footer d-flex justify-content-between align-items-center">
+                                {{ $blog->author->name }} | {{ $blog->created_at?->format('M d') }}
+                                <span>
+                                    <strong><a href="{{ route('blog.edit', ['id' => $blog->id]) }}" class="text-decoration-none link-primary">Edit</a></strong>
+                                    |
+                                    <strong><a href="#" class="text-decoration-none link-danger"> Delete</a></strong>
+                                </span> 
+                            </div>
                         </div>
                     </div>
                 </div>
