@@ -21,12 +21,14 @@ class BlogController extends Controller
         $blogs = Blog::with(['author', 'category'])
             ->when($request->filled('q'), function ($query) use ($request){
                 $query->where('blog_title', 'like', '%' . $request->q . '%');
-            })->when($author !== '' && $author !== 'All Author', function ($query) use ($author) {
+            })
+            ->when($author !== '' && $author !== 'All Author', function ($query) use ($author) {
                 $query->where('author_id', $author);
             })
             ->when($category !== '' && $category !== 'All Categories', function ($query) use ($category) {
                 $query->where('category_id', $category);
-            })->latest('id')->paginate(9)->withQueryString();
+            })
+            ->latest('id')->paginate(9)->withQueryString();
         
         $categories = Category::all();
         $authors = Author::all();
@@ -67,6 +69,7 @@ class BlogController extends Controller
             "created_at" => $published,
             "category_id" => $blog_category
         ]);
+
         if (!empty($tags)) {
             $pivotData = [];
             foreach ($tags as $tag_id) {
@@ -107,17 +110,81 @@ class BlogController extends Controller
         return redirect()->route('blog.view', ['id' => $id]);
     }
 
-    public function editBlogView(Request $request){
+    public function editBlogView($id){
         Log::info('===================== | editBlogView');
+        $blog = Blog::with(['author', 'category'])->findOrFail($id);
         $authors = Author::all();
         $categories = Category::all();
         $tags = Tag::all();
-        return view('blog.editblog', compact('authors', 'categories', 'tags'));
+
+        $selectedTags = DB::table('blog_tags')->where('blog_id', $id)->pluck('tag_id')->toArray();
+
+        return view('blog.editblog', compact('blog', 'authors', 'categories', 'tags', 'selectedTags'));
     }
 
-    public function editBlog(Request $request){
+    public function editBlog(Request $request, $id){
         Log::info('===================== | editBlog');
+
+        $oldBlog = Blog::findOrFail($id);
+
+        $blog_author = $request->input('blog_author');
+        $blog_category = $request->input('blog_category');
+        $blog_title = $request->input('blog_title');
+        $blog_desc = $request->input('blog_desc');
+        $tags = $request->input('blog_tag', []);
+        $blog_body = $request->input('blog_body');
+
+        DB::table('blogs')->where('id', $id)->update([
+            "blog_title" => $blog_title,
+            "blog_desc" => $blog_desc,
+            "author_id" => $blog_author,
+            "blog_body" => $blog_body,
+            "category_id" => $blog_category
+        ]);
+
+        DB::table('blog_tags')->where('blog_id', $id)->delete();
+        if (!empty($tags)) {
+            $pivotData = [];
+            foreach ($tags as $tag_id) {
+                $pivotData[] = [
+                    'blog_id' => $id,
+                    'tag_id'  => $tag_id,
+                ];
+            }
+            DB::table('blog_tags')->insert($pivotData);
+        }
+
+        if ($oldBlog->author_id != $blog_author) {
+            DB::table('authors')->where('id', $oldBlog->author_id)->decrement('blog_count');
+            DB::table('authors')->where('id', $blog_author)->increment('blog_count');
+        }
+
         return redirect()->route('blog.list');
     }
+
+    public function softDeleteBlog($id){
+        Log::info('====================== | deleteBlog');
+        $blog = Blog::findOrFail($id);
+
+        DB::table('authors')->where('id', $blog->author_id)->decrement('blog_count');
+
+        $blog->delete();
+
+        return redirect()->route('blog.list');
+    }
+
+    public function deleteComment($id){
+        Log::info('====================== | deleteComment');
+        $comment = DB::table('comments')->where('id', $id)->first();
+
+        if ($comment) {
+            $blogId = $comment->blog_id;
+            DB::table('comments')->where('id', $id)->delete();
+            return redirect()->route('blog.view', ['id' => $blogId]);
+        }
+
+        return redirect()->route('blog.list');
+    }
+
 }
 

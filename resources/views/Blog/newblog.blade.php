@@ -15,7 +15,7 @@
                     <select class="form-select" name="blog_author" aria-label="Default select example">
                         <option selected>Author</option>
                         @foreach($authors as $author)
-                            <option value=" {{ $author->id }}">{{ $author->name }}</option>
+                            <option value="{{ $author->id }}">{{ $author->name }}</option>
                         @endforeach
                     </select>   
                 </div>
@@ -64,7 +64,7 @@
                             </div>
                         </div>
                         <div class="card-body p-0">
-                            <textarea class="form-control" name="blog_body" id="blog_body" rows="3" placeholder="Write here..." maxlength="1000"></textarea>
+                            <textarea class="form-control" name="blog_body" id="blog_body" rows="6" placeholder="Write here..." maxlength="1000"></textarea>
                         </div>
                     </div>
                 </div>
