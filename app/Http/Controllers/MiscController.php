@@ -7,6 +7,6 @@ use Illuminate\Http\Request;
 class MiscController extends Controller
 {
     public function fallbackHandle(){
-        return view();
+        return view('misc.fallback');
     }
 }

@@ -6,7 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Author extends Model
 {
+    protected $primaryKey = 'id';
+
     public function blog (){
-        return $name = $this->HasMany(Blog::class);
+        return $blog = $this->hasMany(Blog::class);
+    }
+
+    public function comment (){
+        return $comment = $this->hasMany(Comment::class);
     }
 }

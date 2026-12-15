@@ -23,6 +23,10 @@ Route::group([
     Route::get('/', 'blogList')->name('blog.list');
     Route::get('/create', 'createBlogView')->name('blog.write');
     Route::post('/create', 'createBlog')->name('blog.publish');
+    Route::get('/{id}', 'blogView')->name('blog.view');
+    Route::post('/{id}', 'blogComment')->name('blog.comment');
+    Route::get('/{id}/edit', 'editBlogView')->name('blog.edit');
+    Route::post('/{id}/edit', 'editBlog')->name('blog.save');
 });
 
 Route::group([
