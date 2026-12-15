@@ -26,9 +26,10 @@ Route::group([
     Route::post('/create', 'createBlog')->name('blog.publish');
     Route::get('/{id}', 'blogView')->name('blog.view');
     Route::post('/{id}', 'blogComment')->name('blog.comment');
-    Route::post('/{id}/edit', 'editBlogView')->name('blog.edit');
+    Route::get('/{id}/edit', 'editBlogView')->name('blog.edit');
     Route::put('/{id}/edit', 'editBlog')->name('blog.save');
     Route::delete('/{id}', 'softDeleteBlog')->name('blog.softDelete');
+    Route::delete('/{id}/comment', 'deleteComment')->name('comment.delete');
 });
 
 Route::group([

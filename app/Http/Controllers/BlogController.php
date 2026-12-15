@@ -173,5 +173,18 @@ class BlogController extends Controller
         return redirect()->route('blog.list');
     }
 
+    public function deleteComment($id){
+        Log::info('====================== | deleteComment');
+        $comment = DB::table('comments')->where('id', $id)->first();
+
+        if ($comment) {
+            $blogId = $comment->blog_id;
+            DB::table('comments')->where('id', $id)->delete();
+            return redirect()->route('blog.view', ['id' => $blogId]);
+        }
+
+        return redirect()->route('blog.list');
+    }
+
 }
 

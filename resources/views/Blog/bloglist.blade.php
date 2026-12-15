@@ -94,24 +94,6 @@
                     </div>
                 </div>
                 @empty
-                <div class="col">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <span class="badge rounded-pill bg-info fs-6 px-2 py-1">
-                                Category
-                            </span>
-                            <h4 class="card-title px-1 py-2">
-                                <a href="{{ route('fallback.page') }}" class="text-decoration-none text-reset">
-                                    Blog Title
-                                </a>
-                            </h4>
-                            <p class="card-text px-3 py-1">Blog Description</p>
-                        </div>
-                        <div class="card-footer">
-                            Author | Publication Date
-                        </div>
-                    </div>
-                </div>
             @endforelse
         </div>
     </div>
