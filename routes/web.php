@@ -34,10 +34,12 @@ Route::group([
 Route::group([
     'prefix' => 'trash',
     'controller' => TrashController::class
-    ], function(){
+    ], function () {
     Route::get('/', 'trashBin')->name('trash.view');
     Route::post('/users/{id}/restore', 'restoreUser')->name('trash.users.restore');
     Route::delete('/users/{id}/force-delete', 'forceDeleteUser')->name('trash.users.forceDelete');
+    Route::post('/blogs/{id}/restore', 'restoreBlog')->name('trash.blogs.restore');
+    Route::delete('/blogs/{id}/force-delete', 'forceDeleteBlog')->name('trash.blogs.forceDelete');
 });
 
 Route::fallback([MiscController::class, 'fallbackHandle'])->name('fallback.page');
