@@ -16,7 +16,7 @@
     {{--Users--}}
     <div class="row py-3 px-3">
         <h5 class="mb-3">Users</h5>
-        <ul class="list-group list-group-flush">
+        <ul class="list-group list-group-flush px-3">
             @forelse ($trashedUsers as $user)
                 <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
                     <div>
@@ -47,30 +47,31 @@
     {{--Blogs--}}
     <div class="row py-3 px-3">
         <h5 class="mb-3">Blogs</h5>
-        <ul class="list-group list-group-flush">
-            <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
-                <div>
-                    <span>Unang blog ko</span>
-                    <span class="text-secondary"> &middot; by Juan Dela Cruz &middot; deleted 1 hour ago</span>
-                </div>
-                <div class="d-flex gap-3">
-                    <a href="#" class="text-success text-decoration-none">Restore</a>
-                    <a href="#" class="text-danger text-decoration-none">Delete forever</a>
-                </div>
-            </li>
-            <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
-                <div>
-                    <span>Draft ng tutorial</span>
-                    <span class="text-secondary">&middot;</span>
-                    <span class="text-secondary">by Maria Santos</span>
-                    <span class="text-secondary">&middot;</span>
-                    <span class="text-secondary">deleted 2 days ago</span>
-                </div>
-                <div class="d-flex gap-3">
-                    <a href="#" class="text-success text-decoration-none">Restore</a>
-                    <a href="#" class="text-danger text-decoration-none">Delete forever</a>
-                </div>
-            </li>
+        <ul class="list-group list-group-flush px-3">
+            @forelse ($trashedBlogs as $blog)
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                    <div>
+                        <span class="fw-medium">{{ $blog->blog_title }}</span>
+                        <span class="text-secondary"> &middot; by {{ $blog->author?->name ?? 'Unknown Author' }} &middot; deleted {{ $blog->deleted_at->diffForHumans() }}</span>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <form method="POST" action="{{ route('trash.blogs.restore', $blog->id) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-link text-success text-decoration-none p-0 align-baseline">Restore</button>
+                        </form>
+                        <button
+                            type="button"
+                            class="btn btn-link text-danger text-decoration-none p-0 align-baseline"
+                            data-bs-toggle="modal"
+                            data-bs-target="#forceDeleteBlogModal-{{ $blog->id }}"
+                        >
+                            Delete forever
+                        </button>
+                    </div>
+                </li>
+            @empty
+                <li class="list-group-item px-0 py-3 text-secondary">No deleted blogs.</li>
+            @endforelse
         </ul>
     </div>
 
@@ -80,36 +81,17 @@
             :action="route('trash.users.forceDelete', $user->id)"
             button-text="Delete forever"
         >
-            Permanently delete <strong>{{ $user->name }}</strong>? This action cannot be undone.
+            Permanently delete {{ $user->name }}? This action cannot be undone.
+        </x-delete-modal>
+    @endforeach
+
+    @foreach ($trashedBlogs as $blog)
+        <x-delete-modal
+            id="forceDeleteBlogModal-{{ $blog->id }}"
+            :action="route('trash.blogs.forceDelete', $blog->id)"
+            button-text="Delete forever"
+        >
+            Permanently delete {{ $blog->blog_title }}? This action cannot be undone.
         </x-delete-modal>
     @endforeach
 @endsection
-
-{{--<div class="row py-3 px-3">
-        <h3>Blog Posts</h3>
-    </div>
-    <div class="row py-3 px-3">
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th scope="col">Title</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Author</th>
-                    <th scope="col">Created</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($blogs as $blog)
-                    <tr>
-                        <td>{{ $blog->blog_title }}</td>
-                        <td>{{ $blog->blog_desc }}</td>
-                        <td>{{ $blog->author->name }}</td>
-                        <td>{{ $blog->published }}</td>
-                    </tr>
-                @empty
-
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-@endsection--}}
