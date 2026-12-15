@@ -10,7 +10,7 @@
         <div class="navbar-nav ms-auto" id="navbarNav">
             <ul class="navbar-nav">
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="{{ route('user.savedList') }}">Users</a>
+                    <a class="nav-link active" aria-current="page" href="{{ route('users.index') }}">Users</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link active" aria-current="page" href="{{ route('blog.list') }}">Blogs</a>
