@@ -6,14 +6,15 @@ use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [MiscController::class, 'default'])->name('default.view');
+Route::get('/', [UserController::class, 'index'])->name('default.view');
 
-Route::group([
-    'prefix' => 'users',
-    'controller' => UserController::class
-    ], function(){
-    Route::get('/', [UserController::class, 'users'])->name('user.savedList');
-    Route::post('/', [UserController::class, 'userAdd'])->name('user.save');
+Route::prefix('users')->controller(UserController::class)->group(function () {
+    Route::get('/', 'index')->name('users.index');
+    Route::get('/create', 'create')->name('users.create');
+    Route::post('/', 'store')->name('users.store');
+    Route::get('/{id}/edit', 'edit')->name('users.edit');
+    Route::put('/{id}', 'update')->name('users.update');
+    Route::delete('/{id}', 'destroy')->name('users.destroy');
 });
 
 Route::group([
@@ -34,7 +35,8 @@ Route::group([
     'controller' => TrashController::class
     ], function(){
     Route::get('/', 'trashBin')->name('trash.view');
-
+    Route::post('/users/{id}/restore', 'restoreUser')->name('trash.users.restore');
+    Route::delete('/users/{id}/force-delete', 'forceDeleteUser')->name('trash.users.forceDelete');
 });
 
 Route::fallback([MiscController::class, 'fallbackHandle'])->name('fallback.page');
